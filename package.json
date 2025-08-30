@@ -1,0 +1,29 @@
+{
+  "name": "prestamo-mayor-edad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Proyecto Node.js (TypeScript) con funciones esMayorDeEdad y puedeAprobarPrestamo, pruebas Jest 100% cobertura y tablas de prueba.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "jest",
+    "test:cov": "jest --coverage"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  },
+
+    "coverageThreshold": {
+      "global": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      }
+    }
+  }
+
