@@ -34,7 +34,7 @@ describe('puedeAprobarPrestamo', () => {
     expect(puedeAprobarPrestamo(p)).toBe(false);
   });
 
-  // Validaciones de entrada
+  // ===== Validaciones de entrada =====
   it('lanza error si edad es negativa', () => {
     const p: any = { edad: -1, ocupacion: 'empleado', tieneDeudas: false };
     expect(() => puedeAprobarPrestamo(p)).toThrow();
@@ -59,5 +59,21 @@ describe('puedeAprobarPrestamo', () => {
     expect(() => puedeAprobarPrestamo(null as any)).toThrow();
     expect(() => puedeAprobarPrestamo(undefined as any)).toThrow();
     expect(() => puedeAprobarPrestamo(123 as any)).toThrow();
+  });
+
+  // ===== Nuevos casos para 100% =====
+  it('menor de edad NUNCA se aprueba', () => {
+    const p: Persona = { edad: 17, ocupacion: 'empleado', tieneDeudas: false };
+    expect(puedeAprobarPrestamo(p)).toBe(false);
+  });
+
+  it('lanza error si ocupacion es undefined', () => {
+    const p: any = { edad: 30, tieneDeudas: false };
+    expect(() => puedeAprobarPrestamo(p)).toThrow();
+  });
+
+  it('lanza error si tieneDeudas es undefined', () => {
+    const p: any = { edad: 30, ocupacion: 'empleado' };
+    expect(() => puedeAprobarPrestamo(p)).toThrow();
   });
 });

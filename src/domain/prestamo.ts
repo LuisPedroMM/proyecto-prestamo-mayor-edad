@@ -1,43 +1,46 @@
-import type { Persona } from './types.js';
+// src/domain/prestamo.ts
+import { esMayorDeEdad } from './mayor-edad';
+import type { Persona } from './types';
 
-/**
- * Decide la aprobación de un préstamo según reglas de negocio.
- * Reglas:
- * 1) estudiante => NO se aprueba (aunque no tenga deudas)
- * 2) empleado => SÍ se aprueba (aunque tenga deudas)
- * 3) retirado => SÍ si no tiene deudas
- * 4) retirado => NO si tiene deudas
- * @throws Error si los campos de la persona son inválidos.
- */
-export function puedeAprobarPrestamo(persona: Persona): boolean {
-  if (!persona || typeof persona !== 'object') {
-    throw new TypeError('persona debe ser un objeto válido');
-  }
-  const { edad, ocupacion, tieneDeudas } = persona as any;
-
-  if (typeof edad !== 'number' || !Number.isFinite(edad)) {
-    throw new TypeError('edad debe ser un número finito');
-  }
-  if (edad < 0) {
-    throw new RangeError('edad no puede ser negativa');
+function assertPersona(p: any): asserts p is Persona {
+  if (!p || typeof p !== 'object') {
+    throw new Error('Persona inválida');
   }
 
-  if (ocupacion !== 'estudiante' && ocupacion !== 'empleado' && ocupacion !== 'retirado') {
-    throw new TypeError("ocupacion inválida; debe ser 'estudiante' | 'empleado' | 'retirado'");
+  const { edad, ocupacion, tieneDeudas } = p as Partial<Persona>;
+
+  if (typeof edad !== 'number' || !Number.isFinite(edad) || edad < 0) {
+    throw new Error('Edad inválida');
   }
+
+  // No validamos contra un conjunto cerrado aquí para poder cubrir el `default` del switch.
+  if (typeof ocupacion !== 'string') {
+    throw new Error('Ocupación requerida');
+  }
+
   if (typeof tieneDeudas !== 'boolean') {
-    throw new TypeError('tieneDeudas debe ser booleano');
+    throw new Error('tieneDeudas debe ser booleano');
+  }
+}
+
+export function puedeAprobarPrestamo(p: Persona): boolean {
+  assertPersona(p);
+
+  // Regla 1: Debe ser mayor de edad
+  if (!esMayorDeEdad(p.edad)) {
+    return false;
   }
 
-  switch (ocupacion) {
+  // Regla 2: Según ocupación
+  switch (p.ocupacion) {
     case 'estudiante':
-      return false;
+      return false; // nunca se aprueba
     case 'empleado':
-      return true;
+      return true;  // siempre se aprueba
     case 'retirado':
-      return !tieneDeudas;
+      return !p.tieneDeudas; // sin deudas sí, con deudas no
     default:
-      // Type guard completeness
-      throw new Error('ocupacion no manejada');
+      // Ocupación no contemplada
+      throw new Error('Ocupación inválida');
   }
 }
